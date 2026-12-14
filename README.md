@@ -55,6 +55,29 @@ git push origin v1.7.1
 
 El workflow [`release.yml`](.github/workflows/release.yml) comprueba que la etiqueta coincida con la versión del proyecto, corre el mismo build con todas las pruebas y solo si pasan publica el ZIP como release, con su SHA-256 en las notas. También se puede lanzar a mano desde la pestaña **Actions**, indicando la versión.
 
+## Política de firma de código (Code signing policy)
+
+El ejecutable `ExtractorFotogramas.exe` de cada versión se firma solo si se compiló en GitHub Actions a partir del código de este repositorio, con el workflow [`release.yml`](.github/workflows/release.yml), y después de pasar todas las pruebas. Nada compilado en otra máquina se firma.
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+La solicitud a SignPath Foundation está en trámite; hasta que se apruebe, las versiones se publican sin firmar.
+
+**Roles**
+
+- Autores y revisores (*committers and reviewers*): [@aalonzolu](https://github.com/aalonzolu)
+- Aprobadores (*approvers*): [@aalonzolu](https://github.com/aalonzolu)
+
+Los cambios de otras personas entran solo por *pull request* revisado por un autor, y cada firma la aprueba a mano un aprobador.
+
+**Privacidad**
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+El programa trabaja solo con los archivos que elige el usuario: no se conecta a internet, no modifica el registro de Windows y no instala nada. Para quitarlo basta con borrar su carpeta.
+
+Los programas `ffmpeg.exe` y `ffprobe.exe` incluidos en el ZIP vienen de la compilación *essentials* de [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) y no se firman con este certificado.
+
 ## Contribuir
 
 Las contribuciones son bienvenidas: abre un *issue* para reportar un problema o proponer una mejora, o envía un *pull request* con el cambio.
