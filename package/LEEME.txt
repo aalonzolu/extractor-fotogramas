@@ -67,3 +67,11 @@ Funciona con rutas y nombres de archivo largos (más de 260 caracteres),
 sin necesidad de renombrar el video.
 
 La carpeta completa se puede copiar a una USB o a otro equipo.
+
+AUTORES
+Colaboraron en el desarrollo de este programa:
+- Meiling Esteban
+- Gildardo Choc
+- Douglas López
+- Julio Jimenez
+- Andy Alonzo
