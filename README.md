@@ -65,10 +65,10 @@ La solicitud a SignPath Foundation está en trámite; hasta que se apruebe, las 
 
 **Roles**
 
-- Autores y revisores (*committers and reviewers*): [@aalonzolu](https://github.com/aalonzolu)
+- *Committers* y revisores: [@aalonzolu](https://github.com/aalonzolu)
 - Aprobadores (*approvers*): [@aalonzolu](https://github.com/aalonzolu)
 
-Los cambios de otras personas entran solo por *pull request* revisado por un autor, y cada firma la aprueba a mano un aprobador.
+Los cambios de otras personas entran solo por *pull request* revisado por un *committer*, y cada firma la aprueba a mano un aprobador. Las personas de la sección [Autores](#autores) colaboran en el programa sin permiso de escritura en el repositorio.
 
 **Privacidad**
 

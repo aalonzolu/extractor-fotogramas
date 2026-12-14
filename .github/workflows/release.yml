@@ -64,6 +64,8 @@ jobs:
 
           Incluye FFmpeg $FFMPEG_VERSION (compilación essentials de gyan.dev, licencia GPL).
 
+          [Code signing policy](https://github.com/$GITHUB_REPOSITORY#política-de-firma-de-código-code-signing-policy)
+
           SHA-256 del ZIP: \`$(sha256sum "$ZIP" | cut -d' ' -f1)\`
           EOF
           )
