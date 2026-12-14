@@ -70,6 +70,7 @@ La carpeta completa se puede copiar a una USB o a otro equipo.
 
 AUTORES
 Colaboraron en el desarrollo de este programa:
+- Hugo Reyes
 - Meiling Esteban
 - Gildardo Choc
 - Douglas López

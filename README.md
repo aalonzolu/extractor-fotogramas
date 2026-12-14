@@ -86,6 +86,7 @@ Las contribuciones son bienvenidas: abre un *issue* para reportar un problema o 
 
 Colaboraron en el desarrollo de este programa:
 
+- Hugo Reyes
 - Meiling Esteban
 - Gildardo Choc
 - Douglas López
