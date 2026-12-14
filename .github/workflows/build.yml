@@ -1,0 +1,115 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+  workflow_call:
+    inputs:
+      version:
+        description: "Versión del release, sin la v"
+        required: true
+        type: string
+    outputs:
+      zip:
+        description: "Nombre del ZIP portable"
+        value: ${{ jobs.build.outputs.zip }}
+      ffmpeg-version:
+        description: "Versión de FFmpeg incluida en el ZIP"
+        value: ${{ jobs.build.outputs.ffmpeg-version }}
+
+permissions:
+  contents: read
+
+env:
+  FFMPEG_VERSION: "8.0.1"
+  FFMPEG_SHA256: "e2aaeaa0fdbc397d4794828086424d4aaa2102cef1fb6874f6ffd29c0b88b673"
+  PACKAGE_DIR: "Extractor de Fotogramas"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      zip: ${{ steps.package.outputs.zip }}
+      ffmpeg-version: ${{ env.FFMPEG_VERSION }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Resolver versión
+        id: version
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          $projectVersion = Select-Xml -Path src/ExtractorFotogramas.csproj -XPath "//Version" | Select-Object -First 1 -ExpandProperty Node | ForEach-Object InnerText
+          if ($env:RELEASE_VERSION) {
+            "version=$env:RELEASE_VERSION" >> $env:GITHUB_OUTPUT
+            "label=$env:RELEASE_VERSION" >> $env:GITHUB_OUTPUT
+          } else {
+            "version=$projectVersion" >> $env:GITHUB_OUTPUT
+            "label=$projectVersion-$($env:GITHUB_SHA.Substring(0, 7))" >> $env:GITHUB_OUTPUT
+          }
+          dotnet --version
+
+      - name: Compilar
+        run: dotnet build src -c Release -o build -p:Version=${{ steps.version.outputs.version }} -p:ContinuousIntegrationBuild=true
+
+      - name: Restaurar FFmpeg de la caché
+        uses: actions/cache@v6
+        with:
+          path: ffmpeg.zip
+          key: ffmpeg-${{ env.FFMPEG_VERSION }}-${{ env.FFMPEG_SHA256 }}
+
+      - name: Descargar y verificar FFmpeg
+        shell: pwsh
+        run: |
+          if (-not (Test-Path ffmpeg.zip)) {
+            Invoke-WebRequest "https://github.com/GyanD/codexffmpeg/releases/download/$env:FFMPEG_VERSION/ffmpeg-$env:FFMPEG_VERSION-essentials_build.zip" -OutFile ffmpeg.zip
+          }
+          $hash = (Get-FileHash ffmpeg.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne $env:FFMPEG_SHA256) {
+            throw "El ZIP de FFmpeg no coincide con el SHA-256 esperado: $hash"
+          }
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-download
+
+      - name: Armar paquete portable
+        shell: pwsh
+        run: |
+          $ffmpegRoot = "ffmpeg-download/ffmpeg-$env:FFMPEG_VERSION-essentials_build"
+          New-Item -ItemType Directory -Path "$env:PACKAGE_DIR/ffmpeg" | Out-Null
+          Copy-Item build/ExtractorFotogramas.exe, build/ExtractorFotogramas.exe.config, package/LEEME.txt $env:PACKAGE_DIR
+          Copy-Item LICENSE "$env:PACKAGE_DIR/LICENSE.txt"
+          Copy-Item "$ffmpegRoot/bin/ffmpeg.exe", "$ffmpegRoot/bin/ffprobe.exe" "$env:PACKAGE_DIR/ffmpeg"
+          Copy-Item "$ffmpegRoot/LICENSE" "$env:PACKAGE_DIR/ffmpeg/LICENSE.txt"
+
+      - name: Probar la extracción con el FFmpeg del paquete
+        env:
+          FFMPEG_DIR: ${{ github.workspace }}\${{ env.PACKAGE_DIR }}\ffmpeg
+        run: dotnet test tests/ExtractorFotogramas.Tests -c Release --logger "console;verbosity=normal"
+
+      - name: Abrir el programa del paquete
+        shell: pwsh
+        run: ./.github/scripts/smoke-test.ps1 -Executable "$env:PACKAGE_DIR/ExtractorFotogramas.exe"
+
+      - name: Comprimir
+        id: package
+        shell: pwsh
+        run: |
+          $zip = "ExtractorFotogramas-${{ steps.version.outputs.label }}-portable.zip"
+          Compress-Archive -Path $env:PACKAGE_DIR -DestinationPath $zip
+          "zip=$zip" >> $env:GITHUB_OUTPUT
+          "SHA-256 de $zip`: $((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant())" >> $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.package.outputs.zip }}
+          path: ${{ steps.package.outputs.zip }}
+          if-no-files-found: error
+          compression-level: 0

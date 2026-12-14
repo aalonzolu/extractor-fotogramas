@@ -22,7 +22,7 @@ Funciona en Windows 8, 8.1, 10 y 11, que ya traen .NET Framework 4.5 o superior.
 
 ## Compilar
 
-Requiere el .NET SDK 6 o superior; compila desde Windows, macOS o Linux.
+Requiere el .NET SDK 10 (lo fija `global.json`); compila desde Windows, macOS o Linux.
 
 ```sh
 dotnet build src -c Release -o build
@@ -30,16 +30,30 @@ dotnet build src -c Release -o build
 
 El programa busca FFmpeg en este orden: `ffmpeg\`, `ffmpeg\bin\`, junto al `.exe` y por último en el `PATH`.
 
-## Publicar una versión
+## Pruebas
 
-El workflow [`release.yml`](.github/workflows/release.yml) compila el programa, descarga FFmpeg, arma el ZIP portable y lo publica como release. Se ejecuta al subir una etiqueta de versión:
+Las pruebas generan videos de muestra con FFmpeg y pasan por el mismo código del programa: análisis del video, extracción de segundos completos y del video entero, flujos `.h264` y `.h265` de DVR con la velocidad indicada por el usuario, rutas de más de 260 caracteres y el reporte de hashes, que comparan contra hashes calculados aparte. Corren en Windows:
 
-```sh
-git tag v1.6.1
-git push origin v1.6.1
+```bat
+set FFMPEG_DIR=C:\ruta\de\ffmpeg\bin
+dotnet test tests/ExtractorFotogramas.Tests
 ```
 
-También se puede lanzar a mano desde la pestaña **Actions**, indicando la versión.
+Sin `FFMPEG_DIR` buscan FFmpeg en el `PATH`.
+
+El workflow [`build.yml`](.github/workflows/build.yml) corre en cada push y en cada pull request: compila, arma el ZIP portable con FFmpeg (verificando su SHA-256), ejecuta las pruebas con ese FFmpeg, abre el programa del paquete para comprobar que arranca y encuentra FFmpeg, y deja el ZIP como artefacto de la corrida.
+
+## Publicar una versión
+
+1. Sube `<Version>` en `src/ExtractorFotogramas.csproj` y haz commit.
+2. Sube la etiqueta con esa misma versión:
+
+```sh
+git tag v1.7.1
+git push origin v1.7.1
+```
+
+El workflow [`release.yml`](.github/workflows/release.yml) comprueba que la etiqueta coincida con la versión del proyecto, corre el mismo build con todas las pruebas y solo si pasan publica el ZIP como release, con su SHA-256 en las notas. También se puede lanzar a mano desde la pestaña **Actions**, indicando la versión.
 
 ## Contribuir
 
