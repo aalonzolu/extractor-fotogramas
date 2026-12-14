@@ -3,6 +3,10 @@
 
 CÓMO USARLO
 1. Abre ExtractorFotogramas.exe (doble clic). No requiere instalación.
+   Si Windows muestra «Windows protegió su PC», haz clic en «Más
+   información» y luego en «Ejecutar de todas formas». Para que no
+   aparezca, antes de descomprimir el ZIP haz clic derecho sobre él,
+   elige «Propiedades», marca «Desbloquear» y acepta.
 
 2. Elige el video: arrástralo al recuadro punteado o haz clic en él para
    buscarlo. El programa muestra su duración, resolución y fotogramas por
