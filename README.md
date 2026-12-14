@@ -59,6 +59,16 @@ El workflow [`release.yml`](.github/workflows/release.yml) comprueba que la etiq
 
 Las contribuciones son bienvenidas: abre un *issue* para reportar un problema o proponer una mejora, o envía un *pull request* con el cambio.
 
+## Autores
+
+Colaboraron en el desarrollo de este programa:
+
+- Meiling Esteban
+- Gildardo Choc
+- Douglas López
+- Julio Jimenez
+- Andy Alonzo
+
 ## Licencia
 
 El código de este programa se distribuye bajo la [licencia MIT](LICENSE): se puede usar, modificar y redistribuir libremente, también con fines comerciales, conservando el aviso de copyright.
